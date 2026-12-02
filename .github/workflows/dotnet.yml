@@ -16,12 +16,12 @@ jobs:
 
     steps:
     - uses: actions/checkout@v3
-    - name: Setup .NET 7
-      uses: actions/setup-dotnet@v3.0.3
+    - name: Setup .NET 11
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 7.0.x
-    - name: Setup .NET 6
-      uses: actions/setup-dotnet@v3.0.3
+        dotnet-version: 11.0.x
+    - name: Setup .NET 6 runtime for the Octopus CLI
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 6.0.x
     - name: Build Script

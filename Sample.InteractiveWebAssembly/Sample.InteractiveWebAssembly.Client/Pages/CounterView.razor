@@ -1,0 +1,16 @@
+@inherits Palermo.BlazorMvc.ViewComponentBase
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @Model</p>
+
+<button class="btn btn-primary" @onclick="OnIncrement">Click me</button>
+
+<p>Render mode: Interactive WebAssembly. The controller runs in the browser after prerender.</p>
+
+@code {
+    public Action OnIncrement { get; set; } = null!;
+    public int Model { get; set; }
+}

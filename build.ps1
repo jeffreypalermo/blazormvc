@@ -6,9 +6,9 @@ $source_dir = "$base_dir"
 $unitTestProjectPath = "$source_dir\UnitTests"
 $integrationTestProjectPath = "$source_dir\IntegrationTests"
 $acceptanceTestProjectPath = "$source_dir\AcceptanceTests"
-$projectPath = "$source_dir\Sample.WebAssemblyNet6"
+$projectPath = "$source_dir\Sample.WebAssemblyStandalone"
 $projectConfig = $env:BuildConfiguration
-$framework = "net6.0"
+$framework = "net11.0"
 $version = $env:BUILD_BUILDNUMBER
 
 $verbosity = "minimal"
@@ -81,7 +81,7 @@ Function IntegrationTest{
 
 Function AcceptanceTest{
 	[Environment]::SetEnvironmentVariable("AppURL", "localhost:7025", "User")
-	$serverProcess = Start-Process dotnet.exe "run --project $source_dir\Sample.WebAssemblyNet6\Sample.WebAssemblyNet6.csproj --configuration $projectConfig -nologo --no-restore --no-build -v $verbosity" -PassThru
+	$serverProcess = Start-Process dotnet.exe "run --project $source_dir\Sample.WebAssemblyStandalone\Sample.WebAssemblyStandalone.csproj --configuration $projectConfig -nologo --no-restore --no-build -v $verbosity" -PassThru
 	Start-Sleep 1 #let the server process spin up for 1 second
 
 	Push-Location -Path $acceptanceTestProjectPath
