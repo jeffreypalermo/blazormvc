@@ -6,10 +6,26 @@
 Blazor MVC is a C# Project that enables the ability to use the MVC framework with Blazor applications. Developers that have experience with this framework in the past can have familiar structure and quickly move into Blazor.  
 ## Features 
 
-- Compatibility with .NET 3, .NET 5, and .NET 6 
-- Compatibility with both Blazor Server applications and Blazor WebAssembly
-- Example projects on how to implement Blazor MVC 
-- Create Controllers and Models for each of your views by extending prebuilt classes 
+- Targets .NET 11
+- Works with static server rendering, Interactive Server, Interactive WebAssembly, Interactive Auto, and standalone Blazor WebAssembly
+- Example projects on how to implement Blazor MVC
+- Create Controllers and Models for each of your views by extending prebuilt classes
+
+## .NET 11 samples
+
+| Project | Run mode |
+| --- | --- |
+| `Sample.StaticSsr` | Static server rendering. No circuit and no WebAssembly runtime. |
+| `Sample.InteractiveServer` | Blazor Web App, global Interactive Server. |
+| `Sample.InteractiveWebAssembly` | Blazor Web App, global Interactive WebAssembly. Interactive UI is in the `.Client` project. |
+| `Sample.InteractiveAuto` | Blazor Web App, global Interactive Auto. Server first, then WebAssembly. |
+| `Sample.WebAssemblyStandalone` | Standalone Blazor WebAssembly. The app runs in the browser. |
+
+Each sample registers `IUiBus` and replaces the template counter with `CounterController` plus `CounterView`. For WebAssembly and Auto, register the bus in both the host and the client, because prerender runs on the server and later interactivity runs in the browser.
+
+```
+dotnet run --project Sample.InteractiveServer
+``` 
 
 ## Installation 
 

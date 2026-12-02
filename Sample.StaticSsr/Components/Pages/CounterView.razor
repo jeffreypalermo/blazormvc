@@ -1,0 +1,13 @@
+@inherits Palermo.BlazorMvc.ViewComponentBase
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @Model</p>
+
+<p>Render mode: static server rendering. There is no Blazor circuit and no WebAssembly runtime. The controller sets the model during the request, and the view renders HTML only.</p>
+
+@code {
+    public int Model { get; set; }
+}

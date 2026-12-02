@@ -1,13 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>netstandard2.1</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <AssemblyName>Palermo.BlazorMvc</AssemblyName>
         <RootNamespace>Palermo.BlazorMvc</RootNamespace>
         <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
         <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
         <PackageId>BlazorMvc</PackageId>
-        <Version>2.1.1</Version>
+        <Version>11.0.0</Version>
         <Authors>Jeffrey Palermo, Clear Measure</Authors>
         <Company>Clear Measure, Inc.</Company>
         <Description>Opt-in Model-View-Controller framework for Blazor. Keep UI logic away from layout and formatting. Enable decoupled and dynamically composed screens along with broadcasted UI events. From a founder of the ASP.NET MvcContrib library.</Description>
@@ -17,7 +17,7 @@
         <RepositoryType>Git</RepositoryType>
         <PackageTags>blazor blazormvc webassembly wasm</PackageTags>
         <PackageReleaseNotes>BlazorMvc is a very straight-forward Model-View-Controller patter implemented for Blazor application. If you find that you need an additional extensibility point, consider taking the code files and placing them in a folder in your application. This may assist you in understanding the logic flow from a controller to a view.</PackageReleaseNotes>
-        <PackageVersion>2.1.1</PackageVersion>
+        <PackageVersion>11.0.0</PackageVersion>
         <Title>Palermo.BlazorMvc</Title>
         <PackageLicenseUrl>https://raw.githubusercontent.com/jeffreypalermo/blazormvc/master/LICENSE</PackageLicenseUrl>
         <AssemblyVersion>1.0</AssemblyVersion>
@@ -33,7 +33,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Microsoft.AspNetCore.Components" Version="3.1.15" />
+      <SupportedPlatform Include="browser" />
+      <PackageReference Include="Microsoft.AspNetCore.Components" Version="11.0.0" />
     </ItemGroup>
 
 </Project>
