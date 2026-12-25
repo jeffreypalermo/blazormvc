@@ -34,8 +34,8 @@ jobs:
         id: login
         with:
           # NuGet.org username (profile name), NOT email.
-          # Override via repo secret NUGET_USER if your profile name differs.
-          user: ${{ secrets.NUG…SER || 'jeffreypalermo' }}
+          # Package owner is jeffreypalermo; change if publishing under a different account.
+          user: jeffreypalermo
 
       - name: Push
         run: >
