@@ -1,39 +1,53 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>netstandard2.1</TargetFramework>
+        <TargetFrameworks>netstandard2.1;net10.0;net11.0</TargetFrameworks>
         <AssemblyName>Palermo.BlazorMvc</AssemblyName>
         <RootNamespace>Palermo.BlazorMvc</RootNamespace>
-        <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
-        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">enable</ImplicitUsings>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+        <IsPackable>true</IsPackable>
         <PackageId>BlazorMvc</PackageId>
-        <Version>2.1.1</Version>
+        <Version>3.0.0</Version>
         <Authors>Jeffrey Palermo, Clear Measure</Authors>
         <Company>Clear Measure, Inc.</Company>
-        <Description>Opt-in Model-View-Controller framework for Blazor. Keep UI logic away from layout and formatting. Enable decoupled and dynamically composed screens along with broadcasted UI events. From a founder of the ASP.NET MvcContrib library.</Description>
+        <Description>Opt-in Model-View-Controller framework for Blazor. Keep UI logic away from layout and formatting. Enable decoupled and dynamically composed screens along with broadcasted UI events. AOT and trimming compatible. From a founder of the ASP.NET MvcContrib library.</Description>
         <Copyright>(c) 2021-present</Copyright>
         <PackageProjectUrl>https://github.com/jeffreypalermo/blazormvc</PackageProjectUrl>
         <RepositoryUrl>https://github.com/jeffreypalermo/blazormvc</RepositoryUrl>
-        <RepositoryType>Git</RepositoryType>
-        <PackageTags>blazor blazormvc webassembly wasm</PackageTags>
-        <PackageReleaseNotes>BlazorMvc is a very straight-forward Model-View-Controller patter implemented for Blazor application. If you find that you need an additional extensibility point, consider taking the code files and placing them in a folder in your application. This may assist you in understanding the logic flow from a controller to a view.</PackageReleaseNotes>
-        <PackageVersion>2.1.1</PackageVersion>
-        <Title>Palermo.BlazorMvc</Title>
-        <PackageLicenseUrl>https://raw.githubusercontent.com/jeffreypalermo/blazormvc/master/LICENSE</PackageLicenseUrl>
-        <AssemblyVersion>1.0</AssemblyVersion>
-        <FileVersion>1.0</FileVersion>
+        <RepositoryType>git</RepositoryType>
+        <PackageTags>blazor blazormvc mvc webassembly wasm aot trimmable</PackageTags>
         <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+        <PackageReleaseNotes>3.0.0: Targets .NET 10 and .NET 11 (plus netstandard2.1 for legacy consumers). Verified AOT and trimming compatible. Fixed lifecycle callback null references, layout view bus registration, and bus notification during iteration. Full XML documentation.</PackageReleaseNotes>
+        <Title>Palermo.BlazorMvc</Title>
+
+        <!-- Trim and AOT analyzers: this library contains no reflection, so it must stay clean. -->
+        <IsTrimmable Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsTrimmable>
+        <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
     </PropertyGroup>
 
     <ItemGroup>
-      <None Include="..\README.md">
-        <Pack>True</Pack>
-        <PackagePath>\</PackagePath>
-      </None>
+        <None Include="..\README.md" Pack="True" PackagePath="\" />
     </ItemGroup>
 
-    <ItemGroup>
-      <PackageReference Include="Microsoft.AspNetCore.Components" Version="3.1.15" />
+    <!-- Legacy consumers (Blazor Server / WebAssembly on .NET Core 3.1 - .NET 9) get the netstandard2.1 asset. -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
+        <PackageReference Include="Microsoft.AspNetCore.Components" Version="3.1.15" />
+        <!-- Components 3.1.15 transitively pulls System.Text.Encodings.Web 4.7.1, which is
+             vulnerable per GHSA-ghhp-997w-qr28 (patched in 4.7.2). Pin the patched version. -->
+        <PackageReference Include="System.Text.Encodings.Web" Version="4.7.2" />
+    </ItemGroup>
+
+    <!-- .NET LTS / STS consumers get the matching Components package. -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+        <PackageReference Include="Microsoft.AspNetCore.Components" Version="10.0.16" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <PackageReference Include="Microsoft.AspNetCore.Components" Version="11.0.1" />
     </ItemGroup>
 
 </Project>

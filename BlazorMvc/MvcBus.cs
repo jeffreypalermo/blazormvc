@@ -5,54 +5,72 @@ using Microsoft.Extensions.Logging;
 
 namespace Palermo.BlazorMvc
 {
+    /// <summary>
+    /// Default <see cref="IUiBus"/> implementation: an in-memory set of listeners
+    /// with type-based event dispatch. One instance per Blazor circuit is typical
+    /// (register as scoped or singleton in dependency injection).
+    /// </summary>
+    /// <remarks>
+    /// Not thread safe: designed for Blazor's per-circuit synchronization context.
+    /// <see cref="Notify{T}"/> iterates over a snapshot, so listeners may safely
+    /// unregister (or register) other listeners while being notified; listeners
+    /// that unregistered during the current notification are skipped.
+    /// </remarks>
     public class MvcBus : IUiBus
     {
-
         private bool _disposed;
         private readonly ISet<IListener> _listeners = new HashSet<IListener>();
         private readonly ILogger<MvcBus> _logger;
 
+        /// <summary>Creates the bus with the given logger.</summary>
+        /// <param name="logger">Logger used for bus diagnostics.</param>
         public MvcBus(ILogger<MvcBus> logger)
         {
-            _logger = logger;
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public void Register(IListener listener)
+        /// <inheritdoc/>
+        public void Register(IListener? listener)
         {
             if (listener == null) return;
-            _logger.LogDebug("Listener registering: {0}", GetObjectIdentifier(listener));
-
+            _logger.LogDebug("Listener registering: {Identifier}", GetObjectIdentifier(listener));
             _listeners.Add(listener);
         }
 
-        public void UnRegister(IListener listener)
+        /// <inheritdoc/>
+        public void UnRegister(IListener? listener)
         {
-            _logger.LogDebug("Listener unregistering: {0}", GetObjectIdentifier(listener));
+            if (listener == null) return;
+            _logger.LogDebug("Listener unregistering: {Identifier}", GetObjectIdentifier(listener));
             _listeners.Remove(listener);
         }
 
+        /// <inheritdoc/>
         public IListener<T>[] GetListeners<T>() where T : IUiBusEvent
         {
-            IEnumerable<IListener> listeners = _listeners.Where(c => c is IListener<T>);
-            IEnumerable<IListener<T>> enumerable = listeners.Select(listener => (IListener<T>)listener);
-            return enumerable.ToArray();
+            return _listeners.OfType<IListener<T>>().ToArray();
         }
 
+        /// <inheritdoc/>
         public void Notify<T>(T notification) where T : IUiBusEvent
         {
+            if (notification == null) throw new ArgumentNullException(nameof(notification));
+
             IListener<T>[] listeners = GetListeners<T>();
-            string message = string.Format("Notifying {0} of {1} listeners with {2} on bus {3}",
-                listeners.Length, _listeners.Count, notification.GetType().Name, GetHashCode());
-            
-            _logger.LogInformation(message);
+            _logger.LogInformation("Notifying {ListenerCount} of {TotalCount} listeners with {EventName} on bus {BusId}",
+                listeners.Length, _listeners.Count, typeof(T).Name, GetHashCode());
+
             foreach (IListener<T> listener in listeners)
             {
-                _logger.LogInformation("Notifying: {0} with {1}", 
-                    GetObjectIdentifier(listener), notification.GetType().Name);
+                // Skip listeners that unregistered themselves during this notification.
+                if (!_listeners.Contains(listener)) continue;
+                _logger.LogInformation("Notifying: {Identifier} with {EventName}",
+                    GetObjectIdentifier(listener), typeof(T).Name);
                 listener.Handle(notification);
             }
         }
 
+        /// <inheritdoc/>
         public void UnRegisterAll()
         {
             _listeners.Clear();
@@ -63,14 +81,18 @@ namespace Palermo.BlazorMvc
             return $"{obj.GetType().Name}-{obj.GetHashCode()}";
         }
 
+        /// <summary>Releases all resources used by the bus.</summary>
         protected virtual void Dispose(bool disposing)
         {
             if (_disposed) { return; }
-            if (disposing) {
+            if (disposing)
+            {
                 UnRegisterAll();
             }
             _disposed = true;
         }
+
+        /// <summary>Unregisters all listeners and marks the bus disposed.</summary>
         public void Dispose()
         {
             Dispose(true);
