@@ -116,6 +116,7 @@ Views derive from `ViewComponentBase` and contain only markup + bindable propert
 | **Todo list** | Controller-managed state; completing an item broadcasts an event + a toast. | `Features/Todo` |
 | **Heartbeat** | A view-less component broadcasts a clock tick that widgets display live. | `Shared/HeartbeatController` |
 | **Layout composition** | The main layout composes the theme toggle, cart badge, and toast center into its header/overlay. | `Shared/MainLayoutController` |
+| **Nested controllers + Auto render mode** | A three-level controller hierarchy (outer→middle→inner) composed with `FragmentBuilder`; the innermost broadcasts on the UI bus and the outer/middle levels react — all under the unified **Auto** render mode (server prerender → WebAssembly hand-off). | `Samples/Sample.Web.Net11` |
 
 ## Sample gallery
 
@@ -129,6 +130,7 @@ runs on every modern host.
 | `Samples/Sample.Server.Net10` | .NET 10 (LTS) | Blazor Server | Same showcase on the LTS band |
 | `Samples/Sample.Server.Net8` | .NET 8 | Blazor Server | BlazorMvc's **netstandard2.1** asset on .NET 8 |
 | `Samples/Sample.WebAssembly.Net11` | .NET 11 | Blazor WebAssembly | The showcase running fully client-side |
+| `Samples/Sample.Web.Net11` | .NET 11 | Unified Blazor Web App (**Auto** render mode) | Nested controllers; server prerender → WebAssembly hand-off |
 | `Samples/Sample.Shared` | net10 / net11 | Razor Class Library | The reusable controllers/views/events |
 | `Sample.BlazorServerNet6` | .NET 6 | Blazor Server | Legacy counter / fetch-data / weather |
 | `Sample.WebAssemblyNet6` | .NET 6 | Blazor WebAssembly | Legacy WASM |
@@ -146,6 +148,9 @@ dotnet run --project Samples/Sample.Server.Net11
 
 # Blazor WebAssembly (.NET 11) — dev server
 dotnet run --project Samples/Sample.WebAssembly.Net11
+
+# Unified Blazor Web App (.NET 11, Auto render mode) — server prerenders, then hands off to WASM
+dotnet run --project Samples/Sample.Web.Net11
 
 # .NET 8 compatibility sample (uses BlazorMvc's netstandard2.1 asset)
 dotnet run --project Samples/Sample.Server.Net8
@@ -165,19 +170,25 @@ BlazorMvc is built for Blazor's **interactive** component model (the classic
 - **Blazor WebAssembly** — standalone client-side apps. Fully supported.
 - **Unified Blazor Web App (render modes)** — BlazorMvc controllers and views are ordinary Blazor
   components, so they work under `InteractiveServer`, `InteractiveWebAssembly`, and `Auto` render
-  modes. Pure **Static SSR** pages have no circuit, so the UI bus and interactivity don't apply —
-  reach for BlazorMvc on interactive screens and static rendering for non-interactive pages.
+  modes. `Samples/Sample.Web.Net11` is an **Auto**-mode app: the server prerenders a nested
+  controller tree, then hands off to WebAssembly for interactivity. Pure **Static SSR** pages have
+  no circuit, so the UI bus and interactivity don't apply — reach for BlazorMvc on interactive
+  screens and static rendering for non-interactive pages.
 
 ## Testing
 
 - **`UnitTests`** — NUnit tests for the library (event bus, composition helpers).
 - **`IntegrationTests`** — boots `Sample.Server.Net11` in-memory with `WebApplicationFactory` and
   asserts the showcase prerenders correctly (routing, layout composition, event-driven widgets).
+- **`IntegrationTests.Web`** — bUnit + `WebApplicationFactory` tests for the unified Auto-mode
+  sample: the nested controllers render, their methods broadcast/react on the UI bus across nesting
+  levels, and the server prerender + WebAssembly hand-off assets are served.
 - **`AcceptanceTests`** — Selenium/Chrome-driven (requires a browser; not run in CI by default).
 
 ```bash
 dotnet test UnitTests
 dotnet test IntegrationTests
+dotnet test IntegrationTests.Web
 ```
 
 ## License

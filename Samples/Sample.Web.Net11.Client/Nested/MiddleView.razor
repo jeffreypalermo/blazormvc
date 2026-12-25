@@ -1,0 +1,15 @@
+@inherits ViewComponentBase
+
+<section class="nested-panel nested-middle">
+    <h3>Middle panel (level 2)</h3>
+    @if (!string.IsNullOrEmpty(LastPing))
+    {
+        <p class="nested-ping">heard: @LastPing</p>
+    }
+    @InnerPanel
+</section>
+
+@code {
+    public RenderFragment InnerPanel { get; set; } = null!;
+    public string? LastPing { get; set; }
+}

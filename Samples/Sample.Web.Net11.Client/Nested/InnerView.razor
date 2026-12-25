@@ -1,0 +1,12 @@
+@inherits ViewComponentBase
+
+<section class="nested-panel nested-inner">
+    <h3>Inner panel (level 3)</h3>
+    <p>Count: <strong>@Model</strong></p>
+    <button class="nested-btn" @onclick="OnPing">Ping the bus</button>
+</section>
+
+@code {
+    public Action OnPing { get; set; } = null!;
+    public int Model { get; set; }
+}

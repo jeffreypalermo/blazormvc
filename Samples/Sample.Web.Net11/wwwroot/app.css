@@ -1,0 +1,10 @@
+html, body { font-family: system-ui, 'Segoe UI', sans-serif; margin: 0; }
+.nested-demo { padding: 1.5rem; max-width: 720px; }
+.nested-note { color: #555; }
+.nested-panel { border: 1px solid #d8deea; border-left-width: 4px; border-radius: 8px; padding: 1rem; margin: .75rem 0; background: #fbfcfe; }
+.nested-outer { border-left-color: #3b5bdb; }
+.nested-middle { border-left-color: #7048e8; }
+.nested-inner { border-left-color: #2b8a3e; }
+.nested-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.nested-ping { background: #eef1f8; border-radius: 6px; padding: .35rem .6rem; font-size: .85rem; }
+.nested-btn { cursor: pointer; border: 0; background: #2b8a3e; color: #fff; border-radius: 6px; padding: .4rem .8rem; }

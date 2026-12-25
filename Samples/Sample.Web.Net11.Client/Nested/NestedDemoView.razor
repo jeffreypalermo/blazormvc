@@ -1,0 +1,13 @@
+@inherits ViewComponentBase
+
+<div class="nested-demo">
+    <h2>Nested controllers &mdash; Auto render mode</h2>
+    <p class="nested-note">The server renders this whole controller tree first, then hands
+       off to WebAssembly. Each panel below is an independent BlazorMvc controller composed
+       into its parent.</p>
+    @OuterPanel
+</div>
+
+@code {
+    public RenderFragment OuterPanel { get; set; } = null!;
+}
