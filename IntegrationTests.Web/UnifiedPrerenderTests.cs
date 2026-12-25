@@ -4,10 +4,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace IntegrationTests.Web
 {
-    /// <summary>Boots the unified Blazor Web App (Auto render mode) in-memory and proves the
-    /// server renders the nested BlazorMvc controller tree, and that the WebAssembly
-    /// hand-off assets are served. The browser-side WASM enhancement itself needs a real
-    /// browser and is covered by the manual run instructions, not here.</summary>
+    /// <summary>Boots the unified Blazor Web App in-memory and proves the nested BlazorMvc
+    /// controller tree renders under every render mode (static/prerender, InteractiveServer,
+    /// InteractiveWebAssembly, InteractiveAuto), that the WebAssembly hand-off assets are served,
+    /// and that each interactive section emits the correct render-mode marker. The browser-side
+    /// enhancement itself needs a real browser and is covered by the manual run instructions.</summary>
     public class UnifiedPrerenderTests
     {
         private WebApplicationFactory<Program> _factory = null!;
@@ -58,6 +59,39 @@ namespace IntegrationTests.Web
             // The unified app's endpoint routing returns 404 for unmatched routes
             // (it does not crash with a 5xx).
             ((int)response.StatusCode).ShouldBe(404);
+        }
+
+        [Test]
+        public async Task ModesRoute_PrerendersAllFourRenderModeSections()
+        {
+            var response = await _client.GetAsync("/modes");
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            var html = await response.Content.ReadAsStringAsync();
+
+            // Every render-mode section renders the same nested controller tree.
+            html.ShouldContain("Static / prerender");
+            html.ShouldContain("InteractiveServer");
+            html.ShouldContain("InteractiveWebAssembly");
+            html.ShouldContain("InteractiveAuto");
+            // One nested tree per section => four Outer panels.
+            (html.Split("Outer panel (level 1)").Length - 1).ShouldBe(4);
+        }
+
+        [Test]
+        public async Task RenderModes_EmitCorrectInteractiveMarkers()
+        {
+            // Headless proof that each matrix section runs in its intended mode: the three
+            // interactive sections emit Blazor render-mode markers; the static section emits none.
+            var modesResponse = await _client.GetAsync("/modes");
+            var modes = await modesResponse.Content.ReadAsStringAsync();
+            modes.ShouldContain("\"type\":\"server\"");
+            modes.ShouldContain("\"type\":\"webassembly\"");
+            modes.ShouldContain("\"type\":\"auto\"");
+
+            // The dedicated /nested Auto demo emits an auto marker.
+            var nestedResponse = await _client.GetAsync("/nested");
+            var nested = await nestedResponse.Content.ReadAsStringAsync();
+            nested.ShouldContain("\"type\":\"auto\"");
         }
     }
 }

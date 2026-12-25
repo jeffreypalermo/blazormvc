@@ -116,7 +116,7 @@ Views derive from `ViewComponentBase` and contain only markup + bindable propert
 | **Todo list** | Controller-managed state; completing an item broadcasts an event + a toast. | `Features/Todo` |
 | **Heartbeat** | A view-less component broadcasts a clock tick that widgets display live. | `Shared/HeartbeatController` |
 | **Layout composition** | The main layout composes the theme toggle, cart badge, and toast center into its header/overlay. | `Shared/MainLayoutController` |
-| **Nested controllers + Auto render mode** | A three-level controller hierarchy (outer→middle→inner) composed with `FragmentBuilder`; the innermost broadcasts on the UI bus and the outer/middle levels react — all under the unified **Auto** render mode (server prerender → WebAssembly hand-off). | `Samples/Sample.Web.Net11` |
+| **Nested controllers + every render mode** | A three-level controller hierarchy (outer→middle→inner) composed with `FragmentBuilder`; the innermost broadcasts on the UI bus and the outer/middle levels react. `/nested` runs under **Auto** (server prerender → WebAssembly hand-off); `/modes` renders the same tree under **Static/prerender, InteractiveServer, InteractiveWebAssembly, and Auto** side by side. | `Samples/Sample.Web.Net11` |
 
 ## Sample gallery
 
@@ -130,7 +130,7 @@ runs on every modern host.
 | `Samples/Sample.Server.Net10` | .NET 10 (LTS) | Blazor Server | Same showcase on the LTS band |
 | `Samples/Sample.Server.Net8` | .NET 8 | Blazor Server | BlazorMvc's **netstandard2.1** asset on .NET 8 |
 | `Samples/Sample.WebAssembly.Net11` | .NET 11 | Blazor WebAssembly | The showcase running fully client-side |
-| `Samples/Sample.Web.Net11` | .NET 11 | Unified Blazor Web App (**Auto** render mode) | Nested controllers; server prerender → WebAssembly hand-off |
+| `Samples/Sample.Web.Net11` | .NET 11 | Unified Blazor Web App (all render modes) | Nested controllers under `/nested` (**Auto**) + a `/modes` matrix comparing Static / Server / WASM / Auto |
 | `Samples/Sample.Shared` | net10 / net11 | Razor Class Library | The reusable controllers/views/events |
 | `Sample.BlazorServerNet6` | .NET 6 | Blazor Server | Legacy counter / fetch-data / weather |
 | `Sample.WebAssemblyNet6` | .NET 6 | Blazor WebAssembly | Legacy WASM |
@@ -149,7 +149,8 @@ dotnet run --project Samples/Sample.Server.Net11
 # Blazor WebAssembly (.NET 11) — dev server
 dotnet run --project Samples/Sample.WebAssembly.Net11
 
-# Unified Blazor Web App (.NET 11, Auto render mode) — server prerenders, then hands off to WASM
+# Unified Blazor Web App (.NET 11) — /nested is Auto (server prerender → WASM hand-off);
+# /modes shows the same nested tree under Static, InteractiveServer, InteractiveWebAssembly, Auto
 dotnet run --project Samples/Sample.Web.Net11
 
 # .NET 8 compatibility sample (uses BlazorMvc's netstandard2.1 asset)
@@ -169,20 +170,24 @@ BlazorMvc is built for Blazor's **interactive** component model (the classic
   pages render on the server first, then become interactive).
 - **Blazor WebAssembly** — standalone client-side apps. Fully supported.
 - **Unified Blazor Web App (render modes)** — BlazorMvc controllers and views are ordinary Blazor
-  components, so they work under `InteractiveServer`, `InteractiveWebAssembly`, and `Auto` render
-  modes. `Samples/Sample.Web.Net11` is an **Auto**-mode app: the server prerenders a nested
-  controller tree, then hands off to WebAssembly for interactivity. Pure **Static SSR** pages have
-  no circuit, so the UI bus and interactivity don't apply — reach for BlazorMvc on interactive
-  screens and static rendering for non-interactive pages.
+  components, so they work under every render mode. `Samples/Sample.Web.Net11` proves this:
+  `/nested` renders a three-level controller tree under **InteractiveAuto** (the server prerenders
+  it, then hands off to WebAssembly), and `/modes` renders the same tree four times under
+  **Static/prerender**, **InteractiveServer**, **InteractiveWebAssembly**, and **InteractiveAuto**,
+  each as an independent interactive root. The wiring is verified headlessly by the Blazor
+  render-mode markers in the prerendered HTML (see `IntegrationTests.Web`). Pure **Static SSR**
+  pages have no circuit, so the UI bus and interactivity don't apply — reach for BlazorMvc on
+  interactive screens and static rendering for non-interactive pages.
 
 ## Testing
 
 - **`UnitTests`** — NUnit tests for the library (event bus, composition helpers).
 - **`IntegrationTests`** — boots `Sample.Server.Net11` in-memory with `WebApplicationFactory` and
   asserts the showcase prerenders correctly (routing, layout composition, event-driven widgets).
-- **`IntegrationTests.Web`** — bUnit + `WebApplicationFactory` tests for the unified Auto-mode
-  sample: the nested controllers render, their methods broadcast/react on the UI bus across nesting
-  levels, and the server prerender + WebAssembly hand-off assets are served.
+- **`IntegrationTests.Web`** — bUnit + `WebApplicationFactory` tests for the unified render-mode
+  sample: the nested controllers render and their methods broadcast/react on the UI bus across
+  nesting levels, the server prerender + WebAssembly hand-off assets are served, and the `/modes`
+  matrix emits the correct render-mode marker (`server` / `webassembly` / `auto`) for each section.
 - **`AcceptanceTests`** — Selenium/Chrome-driven (requires a browser; not run in CI by default).
 
 ```bash

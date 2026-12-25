@@ -1,0 +1,34 @@
+@inherits ViewComponentBase
+
+<div class="modes-matrix">
+    <h1>BlazorMvc render-mode matrix</h1>
+    <p class="nested-note">The same nested controller tree (Outer &rarr; Middle &rarr; Inner) rendered
+       under every render mode. BlazorMvc controllers and the UI bus are render-mode agnostic &mdash;
+       they behave the same wherever they run. The server prerenders each section; the interactive
+       sections then enhance in their mode once the page loads in a browser.</p>
+
+    <section class="mode-section">
+        <h2>1. Static / prerender <span class="mode-tag">no render mode</span></h2>
+        <p>Renders on the server, no circuit. Interactivity (the Ping button) is inert here.</p>
+        <OuterController />
+    </section>
+
+    <section class="mode-section">
+        <h2>2. InteractiveServer <span class="mode-tag">@@rendermode="InteractiveServer"</span></h2>
+        <p>Runs on a Blazor Server circuit (SignalR).</p>
+        <OuterController @rendermode="InteractiveServer" />
+    </section>
+
+    <section class="mode-section">
+        <h2>3. InteractiveWebAssembly <span class="mode-tag">@@rendermode="InteractiveWebAssembly"</span></h2>
+        <p>Runs entirely in the browser via WebAssembly.</p>
+        <OuterController @rendermode="InteractiveWebAssembly" />
+    </section>
+
+    <section class="mode-section">
+        <h2>4. InteractiveAuto <span class="mode-tag">@@rendermode="InteractiveAuto"</span></h2>
+        <p>Server prerenders first, then hands off to WebAssembly &mdash; the &quot;load on server,
+           run on WASM&quot; mode.</p>
+        <OuterController @rendermode="InteractiveAuto" />
+    </section>
+</div>

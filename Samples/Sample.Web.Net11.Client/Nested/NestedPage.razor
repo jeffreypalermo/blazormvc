@@ -1,0 +1,6 @@
+@page "/nested"
+
+@* The dedicated Auto render-mode demo: the server prerenders this nested BlazorMvc
+   controller tree, then hands it off to WebAssembly. The render mode is applied here
+   (on the page) so NestedDemoController itself stays render-mode agnostic. *@
+<NestedDemoController @rendermode="InteractiveAuto" />
