@@ -1,167 +1,114 @@
+# BlazorMvc
+
+**Add a familiar Model-View-Controller layer to any Blazor application.**
 
 [![.NET](https://github.com/jeffreypalermo/blazormvc/actions/workflows/dotnet.yml/badge.svg)](https://github.com/jeffreypalermo/blazormvc/actions/workflows/dotnet.yml)
+[![NuGet](https://img.shields.io/nuget/v/BlazorMvc.svg)](https://www.nuget.org/packages/BlazorMvc)
 
-# Blazor MVC 
-### _Add C# MVC capability to any Blazor application_ 
-Blazor MVC is a C# Project that enables the ability to use the MVC framework with Blazor applications. Developers that have experience with this framework in the past can have familiar structure and quickly move into Blazor.  
-## Features 
+BlazorMvc is an opt-in MVC framework for Blazor. It lets you keep **UI logic in testable
+controllers**, **markup in views**, and **coordinate screens through a shared event bus** —
+instead of stuffing state and behavior into a single `.razor` component. It's a good fit when
+you want ASP.NET MVC's structure (and muscle memory) inside Blazor Server, Blazor WebAssembly,
+or hybrid apps.
 
-- Compatibility with .NET 3, .NET 5, and .NET 6 
-- Compatibility with both Blazor Server applications and Blazor WebAssembly
-- Example projects on how to implement Blazor MVC 
-- Create Controllers and Models for each of your views by extending prebuilt classes 
+> **For humans and agents:** the whole public surface is a handful of base classes and one
+> interface (`IUiBus`). Everything is XML-documented, AOT- and trimming-compatible, and there are
+> no reflection or `dynamic` call paths — so it behaves identically under `PublishAot` / `TrimMode`.
 
-## Installation 
+---
 
-This section can be used for either Blazor web server or WebAssembly applications. After this section navigate to your desired project type and see the different implementations. 
+## Why BlazorMvc?
 
-> Note: You can find working examples of one for each .NET version and for each type of Blazor project (**Blazor Server** or **Blazor WebAssembly**) 
+- **Separation of concerns** — controllers own state & behavior, views own markup.
+- **Testable UI logic** — controllers are plain C# classes; unit-test them without a browser.
+- **Composable screens** — compose a screen from child controllers as render fragments.
+- **Decoupled communication** — broadcast typed UI events over `IUiBus` instead of tight coupling.
+- **Familiar structure** — if you've used ASP.NET MVC, this will feel like home.
 
-- The first step to add BlazorMVC to your project is to download the BlazorMvc project from (https://github.com/jeffreypalermo/blazormvc). 
+## Supported frameworks
 
-- Next, create a **New Project** or open an **Existing Project** using the Blazor framework 
+| Target | Blazor | Notes |
+|---|---|---|
+| `net10.0` | Blazor Server / WebAssembly (.NET 10 LTS) | Components 10.x |
+| `net11.0` | Blazor Server / WebAssembly (.NET 11 STS) | Components 11.x |
+| `netstandard2.1` | Blazor on .NET Core 3.1 – .NET 9 | Legacy consumers |
 
-- Navigate to the root folder of the desired solution within File Explorer and copy the project folder **BlazorMvc** from the downloaded project 
+The package is **AOT- and trimming-compatible** (`IsAotCompatible` / `IsTrimmable`), fully
+nullable-annotated, and ships XML documentation.
 
-> Note: You can add a new project within the downloaded solution of BlazorMvc. 
+## Installation
 
-- Next, open the project in Visual Studio 
+```bash
+dotnet add package BlazorMvc
+```
 
-- Right click on the solution, hover over Add, and select Existing Project.... 
+Then add `using Palermo.BlazorMvc;` where you use the types.
 
-    - Navigate to the folder of your current project and select the .csproj file of the BlazorMvc project that you copied over 
+## Quick start
 
-- Once BlazorMvc has been added to the solution, next add the project as a build dependencies within your desired project. 
+### 1. Register the UI bus
 
-    - Right click on the blazor project, hover over Build Dependencies, and select Project Dependencies 
+The `MvcBus` implements `IUiBus` and broadcasts typed events between controllers.
 
-        - Select BlazorMvc and click Ok 
+```csharp
+using Microsoft.Extensions.Logging.Abstractions;
+using Palermo.BlazorMvc;
 
-- Then you need to edit the project file by double clicking your project in Visual Studios.  
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.Services.AddScoped<IUiBus>(_ => new MvcBus(NullLogger<MvcBus>.Instance));
+builder.RootComponents.Add<AppController>("...");
+```
 
-- Within the newly opened .csproj copy and paste the below code within the **<Project>** tag. 
+### 2. Create a controller
 
-```  
-<!--Add Reference to the BlavorMvc Project within the Solution--> 
-    <ItemGroup> 
-        <ProjectReference Include="..\BlazorMvc\BlazorMvc.csproj" /> 
-    </ItemGroup>  
-``` 
-Above are the steps that are required to get started using BlazorMvc within your Blazor application. Below are the corresponding steps that are needed for both different types of applications to get them to run. 
+A controller is a normal C# class paired with a view via `ControllerComponentBase<TView>`.
 
-> Note: To use BlazorMvc in components you need to make sure you `using Palermo.BlazorMvc;` 
+```csharp
+using Palermo.BlazorMvc;
 
-### Blazor WebAssembly Application 
-For the Blazor WebAssembly application you need to edit a couple files in order to allow the BlazorMvc library to be properly implemented 
+public class CounterController : ControllerComponentBase<CounterView>
+{
+    private int count;
 
-- `Program.cs` 
+    public void Increment() => count++;
 
-``` 
-using Microsoft.Extensions.Logging.Abstractions; 
-using Palermo.BlazorMvc; 
-  
-var builder = WebAssemblyHostBuilder.CreateDefault(args); 
-builder.Services.AddScoped<IUiBus>(provider => new MvcBus(NullLogger<MvcBus>.Instance)); 
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        base.BuildRenderTree(builder);
+        // ...render using `count`
+    }
+}
+```
 
-// AppController is the class that we are creating next. You can use any naming convention. You will need to add the using statement to gain access to this class within this file 
-builder.RootComponents.Add<AppController>("#app"); 
-``` 
+### 3. Create the view
 
-- `AppController.cs` - Create a new class  
+Views derive from `ViewComponentBase` and contain only markup.
 
-``` 
-using Microsoft.AspNetCore.Components.Rendering; 
-using Palermo.BlazorMvc; 
+```razor
+@inherits Palermo.BlazorMvc.ViewComponentBase
 
-// Change namespace to match yours 
-namespace Sample.WebAssemblyNet6 
-{ 
-    // AppView is the default app view. If you created a new Blazor application this class will be named App. We renamed it to AppView 
-    public class AppController : ControllerComponentBase<AppView> 
-    { 
-        protected override void BuildRenderTree(RenderTreeBuilder builder) 
-        { 
-            base.BuildRenderTree(builder); 
-        } 
-    } 
-} 
-``` 
+<h1>Counter</h1>
+<p>@Model.Count</p>
+<button @onclick="...">Add</button>
+```
 
-- `AppView.razor`- This is the App.razor file that was renamed 
+### 4. Compose screens & broadcast events
 
-``` 
-@inherits Palermo.BlazorMvc.ViewComponentBase 
+- Compose child controllers into a view with `AppendRenderFragment<TController>()`.
+- Publish/consume typed UI events via `IUiBus` to decouple screens (see `IUiBusEvent`).
+- Use `MvcLayoutComponentBase` / `LayoutControllerComponentBase` for shared layouts.
 
-<Router AppAssembly="@typeof(Program).Assembly"> 
-    <Found Context="routeData"> 
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayoutController)"> 
-        </RouteView> 
-    </Found> 
-    <NotFound> 
-        <LayoutView Layout="@typeof(MainLayoutController)"> 
-            <p>Sorry, there's nothing at this address.</p> 
-        </LayoutView> 
-    </NotFound> 
-</Router> 
-``` 
+## Working samples
 
-### Blazor Server Aplication 
+The repository contains runnable samples for each Blazor app type:
 
-- `Program.cs` 
+- `Sample.BlazorServerNet6` — Blazor Server
+- `Sample.WebAssemblyNet6` — Blazor WebAssembly
+- plus static-server-side and pre-rendered variants
 
-``` 
-using Microsoft.Extensions.Logging.Abstractions; 
-using Palermo.BlazorMvc; 
+Clone the repo and run any sample to see controllers, views, layouts, and events wired end-to-end.
 
-var builder = WebApplication.CreateBuilder(args); 
-builder.Services.AddScoped<IUiBus>(provider => new MvcBus(NullLogger<MvcBus>.Instance)); 
+## License
 
-// Add services to the container. 
-builder.Services.AddRazorPages(); 
-builder.Services.AddServerSideBlazor(); 
-builder.Services.AddScoped<AppController>(); 
-builder.Services.AddScoped<WeatherForecastService>(); 
-``` 
-- `AppController.cs` - Create a new class  
-
-``` 
-using Microsoft.AspNetCore.Components.Rendering; 
-using Palermo.BlazorMvc; 
-
-// Change namespace to match yours 
-namespace Sample.BlazorServerNet6 
-{ 
-    // AppView is the default app view. If you created a new Blazor application this class will be named App. We renamed it to AppView 
-    public class AppController : ControllerComponentBase<AppView> 
-    { 
-        protected override void BuildRenderTree(RenderTreeBuilder builder) 
-        { 
-            base.BuildRenderTree(builder); 
-        } 
-    } 
-} 
-``` 
-
-- `AppView.razor`- This is the App.razor file that was renamed 
-
-``` 
-@inherits Palermo.BlazorMvc.ViewComponentBase 
-
-<Router AppAssembly="@typeof(Program).Assembly"> 
-    <Found Context="routeData"> 
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayoutController)"> 
-        </RouteView> 
-    </Found> 
-    <NotFound> 
-        <LayoutView Layout="@typeof(MainLayoutController)"> 
-            <p>Sorry, there's nothing at this address.</p> 
-        </LayoutView> 
-    </NotFound> 
-</Router> 
-``` 
-
-- `_Host.cshtml` 
-
-``` 
-<component type="typeof(AppController)" render-mode="ServerPrerendered" /> 
-``` 
+Apache-2.0. © Jeffrey Palermo / Clear Measure. BlazorMvc originates from the team behind the
+ASP.NET **MvcContrib** library.

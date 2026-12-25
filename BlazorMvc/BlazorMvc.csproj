@@ -11,18 +11,18 @@
 
         <IsPackable>true</IsPackable>
         <PackageId>BlazorMvc</PackageId>
-        <Version>3.0.0</Version>
+        <Version>3.0.1</Version>
         <Authors>Jeffrey Palermo, Clear Measure</Authors>
         <Company>Clear Measure, Inc.</Company>
-        <Description>Opt-in Model-View-Controller framework for Blazor. Keep UI logic away from layout and formatting. Enable decoupled and dynamically composed screens along with broadcasted UI events. AOT and trimming compatible. From a founder of the ASP.NET MvcContrib library.</Description>
+        <Description>Opt-in Model-View-Controller framework for Blazor. Keep UI logic in testable controllers, markup in views, and compose screens with broadcast UI events over a shared bus. Multi-targets .NET 10, .NET 11 and netstandard2.1; AOT- and trimming-compatible; fully XML-documented. From a founder of the ASP.NET MvcContrib library.</Description>
         <Copyright>(c) 2021-present</Copyright>
         <PackageProjectUrl>https://github.com/jeffreypalermo/blazormvc</PackageProjectUrl>
         <RepositoryUrl>https://github.com/jeffreypalermo/blazormvc</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
-        <PackageTags>blazor blazormvc mvc webassembly wasm aot trimmable</PackageTags>
+        <PackageTags>blazor blazormvc mvc model-view-controller webassembly wasm blazorserver aspnet-core components aot trimmable ui</PackageTags>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-        <PackageReleaseNotes>3.0.0: Targets .NET 10 and .NET 11 (plus netstandard2.1 for legacy consumers). Verified AOT and trimming compatible. Fixed lifecycle callback null references, layout view bus registration, and bus notification during iteration. Full XML documentation.</PackageReleaseNotes>
+        <PackageReleaseNotes>3.0.1: Documentation and metadata refresh — rewritten README with quick-start examples, clearer description, and broader discovery tags. Functionally identical to 3.0.0: .NET 10 / .NET 11 + netstandard2.1 multi-target, AOT- and trimming-compatible, full XML documentation.</PackageReleaseNotes>
         <Title>Palermo.BlazorMvc</Title>
 
         <!-- Trim and AOT analyzers: this library contains no reflection, so it must stay clean. -->
