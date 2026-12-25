@@ -14,6 +14,7 @@ or hybrid apps.
 > **For humans and agents:** the whole public surface is a handful of base classes and one
 > interface (`IUiBus`). Everything is XML-documented, AOT- and trimming-compatible, and there are
 > no reflection or `dynamic` call paths — so it behaves identically under `PublishAot` / `TrimMode`.
+> The `Samples/` folder is a working reference for every pattern below.
 
 ---
 
@@ -29,8 +30,8 @@ or hybrid apps.
 
 | Target | Blazor | Notes |
 |---|---|---|
-| `net10.0` | Blazor Server / WebAssembly (.NET 10 LTS) | Components 10.x |
 | `net11.0` | Blazor Server / WebAssembly (.NET 11 STS) | Components 11.x |
+| `net10.0` | Blazor Server / WebAssembly (.NET 10 LTS) | Components 10.x |
 | `netstandard2.1` | Blazor on .NET Core 3.1 – .NET 9 | Legacy consumers |
 
 The package is **AOT- and trimming-compatible** (`IsAotCompatible` / `IsTrimmable`), fully
@@ -48,65 +49,136 @@ Then add `using Palermo.BlazorMvc;` where you use the types.
 
 ### 1. Register the UI bus
 
-The `MvcBus` implements `IUiBus` and broadcasts typed events between controllers.
+The `MvcBus` implements `IUiBus` and broadcasts typed events between controllers. Register it
+scoped (one per Blazor circuit / client app).
 
 ```csharp
-using Microsoft.Extensions.Logging.Abstractions;
 using Palermo.BlazorMvc;
 
-var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.Services.AddScoped<IUiBus>(_ => new MvcBus(NullLogger<MvcBus>.Instance));
-builder.RootComponents.Add<AppController>("...");
+builder.Services.AddScoped<IUiBus, MvcBus>();
+builder.RootComponents.Add<AppController>("#app");
 ```
 
 ### 2. Create a controller
 
 A controller is a normal C# class paired with a view via `ControllerComponentBase<TView>`.
+It owns state and wires the view's callbacks.
 
 ```csharp
-using Palermo.BlazorMvc;
-
-public class CounterController : ControllerComponentBase<CounterView>
+[Route("/counter")]
+public class CounterController : ControllerComponentBase<CounterView>, IListener<ApplicationHeartbeat>
 {
-    private int count;
+    private int _count;
 
-    public void Increment() => count++;
-
-    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    protected override void OnViewInitialized()
     {
-        base.BuildRenderTree(builder);
-        // ...render using `count`
+        View.OnIncrement = () => { _count++; View.Model = _count; StateHasChanged(); };
+        View.Model = _count;
     }
+
+    public void Handle(ApplicationHeartbeat e) { View.Time = e.Time.ToLongTimeString(); StateHasChanged(); }
 }
 ```
 
 ### 3. Create the view
 
-Views derive from `ViewComponentBase` and contain only markup.
+Views derive from `ViewComponentBase` and contain only markup + bindable properties.
 
 ```razor
 @inherits Palermo.BlazorMvc.ViewComponentBase
 
 <h1>Counter</h1>
-<p>@Model.Count</p>
-<button @onclick="...">Add</button>
+<p>Count: @Model (live: @Time)</p>
+<button @onclick="OnIncrement">Increment</button>
+
+@code {
+    public Action OnIncrement { get; set; } = null!;
+    public int Model { get; set; }
+    public string Time { get; set; } = "";
+}
 ```
 
 ### 4. Compose screens & broadcast events
 
-- Compose child controllers into a view with `AppendRenderFragment<TController>()`.
-- Publish/consume typed UI events via `IUiBus` to decouple screens (see `IUiBusEvent`).
-- Use `MvcLayoutComponentBase` / `LayoutControllerComponentBase` for shared layouts.
+- Compose child controllers into a view with `AppendRenderFragment<TController>(builder)` or
+  `FragmentBuilder.GetRenderFragment<TController>()`.
+- Publish/consume typed UI events via `IUiBus.Notify(...)` / `IListener<T>` to decouple screens.
+- Use `LayoutControllerComponentBase<TLayoutView>` + `LayoutViewComponentBase` for shared chrome.
 
-## Working samples
+## Creative patterns (demonstrated in `Samples/`)
 
-The repository contains runnable samples for each Blazor app type:
+| Pattern | What it shows | Where |
+|---|---|---|
+| **Event-driven shop** | A product catalog broadcasts `ProductSelectedEvent` (master→detail) and `CartItemAddedEvent`; a detail pane and a cart badge in the layout header react **without referencing each other**. | `Features/Shop` |
+| **Composed dashboard** | One controller composes independent child controllers (Counter, Todo, Theme) as render fragments. | `Features/Dashboard` |
+| **Theme toggle** | Toggling broadcasts `ThemeChangedEvent`; the layout listens and switches dark mode. | `Features/Theme` + `Shared/MainLayout*` |
+| **Toast notifications** | Any component raises `ToastNotificationEvent`; a toast center renders them (cross-cutting concern via the bus). | `Features/Notifications` |
+| **Todo list** | Controller-managed state; completing an item broadcasts an event + a toast. | `Features/Todo` |
+| **Heartbeat** | A view-less component broadcasts a clock tick that widgets display live. | `Shared/HeartbeatController` |
+| **Layout composition** | The main layout composes the theme toggle, cart badge, and toast center into its header/overlay. | `Shared/MainLayoutController` |
 
-- `Sample.BlazorServerNet6` — Blazor Server
-- `Sample.WebAssemblyNet6` — Blazor WebAssembly
-- plus static-server-side and pre-rendered variants
+## Sample gallery
 
-Clone the repo and run any sample to see controllers, views, layouts, and events wired end-to-end.
+The `Samples/` folder holds runnable apps across frameworks and hosting styles. The modern
+samples share a common feature library (`Samples/Sample.Shared`) so the same creative showcase
+runs on every modern host.
+
+| Sample | Framework | Hosting style | Demonstrates |
+|---|---|---|---|
+| `Samples/Sample.Server.Net11` | .NET 11 (STS) | Blazor Server (interactive + **prerendered**) | Full creative showcase |
+| `Samples/Sample.Server.Net10` | .NET 10 (LTS) | Blazor Server | Same showcase on the LTS band |
+| `Samples/Sample.Server.Net8` | .NET 8 | Blazor Server | BlazorMvc's **netstandard2.1** asset on .NET 8 |
+| `Samples/Sample.WebAssembly.Net11` | .NET 11 | Blazor WebAssembly | The showcase running fully client-side |
+| `Samples/Sample.Shared` | net10 / net11 | Razor Class Library | The reusable controllers/views/events |
+| `Sample.BlazorServerNet6` | .NET 6 | Blazor Server | Legacy counter / fetch-data / weather |
+| `Sample.WebAssemblyNet6` | .NET 6 | Blazor WebAssembly | Legacy WASM |
+| `Sample.WebAssembly` | .NET 5 | Blazor WebAssembly | Legacy |
+| `Sample.WebAssemblyNet31` | .NET Core 3.1 | Blazor WebAssembly | Oldest supported target (netstandard2.1) |
+
+## Running the samples
+
+```bash
+git clone https://github.com/jeffreypalermo/blazormvc.git
+cd blazormvc
+
+# Blazor Server (.NET 11) — open the printed URL
+dotnet run --project Samples/Sample.Server.Net11
+
+# Blazor WebAssembly (.NET 11) — dev server
+dotnet run --project Samples/Sample.WebAssembly.Net11
+
+# .NET 8 compatibility sample (uses BlazorMvc's netstandard2.1 asset)
+dotnet run --project Samples/Sample.Server.Net8
+```
+
+Each sample targets a specific framework, so you need the matching .NET SDK/runtime installed
+(newer runtimes can run older targets with `DOTNET_ROLL_FORWARD=LatestMajor`).
+
+## Blazor hosting models & render modes
+
+BlazorMvc is built for Blazor's **interactive** component model (the classic
+`Router` / `RouteView` / `LayoutView` routing pipeline):
+
+- **Blazor Server** — interactive server circuit. Fully supported.
+- **Prerendering** — supported via `render-mode="ServerPrerendered"` (the Server samples use it;
+  pages render on the server first, then become interactive).
+- **Blazor WebAssembly** — standalone client-side apps. Fully supported.
+- **Unified Blazor Web App (render modes)** — BlazorMvc controllers and views are ordinary Blazor
+  components, so they work under `InteractiveServer`, `InteractiveWebAssembly`, and `Auto` render
+  modes. Pure **Static SSR** pages have no circuit, so the UI bus and interactivity don't apply —
+  reach for BlazorMvc on interactive screens and static rendering for non-interactive pages.
+
+## Testing
+
+- **`UnitTests`** — NUnit tests for the library (event bus, composition helpers).
+- **`IntegrationTests`** — boots `Sample.Server.Net11` in-memory with `WebApplicationFactory` and
+  asserts the showcase prerenders correctly (routing, layout composition, event-driven widgets).
+- **`AcceptanceTests`** — Selenium/Chrome-driven (requires a browser; not run in CI by default).
+
+```bash
+dotnet test UnitTests
+dotnet test IntegrationTests
+```
 
 ## License
 

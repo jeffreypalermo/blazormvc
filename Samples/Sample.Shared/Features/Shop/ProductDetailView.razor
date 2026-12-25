@@ -1,0 +1,22 @@
+@inherits ViewComponentBase
+
+<div class="mvc-widget">
+    <h5>Product details</h5>
+    @if (Selected is null)
+    {
+        <p class="mvc-muted">@Message</p>
+    }
+    else
+    {
+        <dl class="mvc-detail">
+            <dt>Name</dt><dd>@Selected.Name</dd>
+            <dt>Category</dt><dd>@Selected.Category</dd>
+            <dt>Price</dt><dd>@Selected.Price.ToString("C")</dd>
+        </dl>
+    }
+</div>
+
+@code {
+    public Product? Selected { get; set; }
+    public string? Message { get; set; }
+}

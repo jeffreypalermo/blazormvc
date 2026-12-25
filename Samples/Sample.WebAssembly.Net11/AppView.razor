@@ -1,0 +1,12 @@
+@inherits ViewComponentBase
+
+<Router AppAssembly="@typeof(Sample.Shared.Pages.ShowcaseController).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayoutController)" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayoutController)">
+            <p>Sorry, there's nothing at this address.</p>
+        </LayoutView>
+    </NotFound>
+</Router>

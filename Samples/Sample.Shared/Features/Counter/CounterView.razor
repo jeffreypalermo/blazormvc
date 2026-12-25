@@ -1,0 +1,17 @@
+@inherits ViewComponentBase
+
+<div class="mvc-widget">
+    <h5>Counter</h5>
+    <p class="mvc-widget-value">Count: <strong>@Model</strong></p>
+    @if (!string.IsNullOrEmpty(Time))
+    {
+        <p class="mvc-widget-time">live: @Time</p>
+    }
+    <button class="mvc-btn" @onclick="OnIncrement">Increment</button>
+</div>
+
+@code {
+    public Action OnIncrement { get; set; } = null!;
+    public int Model { get; set; }
+    public string Time { get; set; } = "";
+}

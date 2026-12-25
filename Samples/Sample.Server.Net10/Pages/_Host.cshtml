@@ -1,0 +1,8 @@
+@page "/"
+@namespace Sample.Server.Net10.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_Layout";
+}
+
+<component type="typeof(AppController)" render-mode="ServerPrerendered" />

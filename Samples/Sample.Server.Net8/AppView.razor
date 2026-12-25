@@ -1,0 +1,10 @@
+@inherits ViewComponentBase
+
+<Router AppAssembly="@typeof(Pages.HomeController).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" />
+    </Found>
+    <NotFound>
+        <p>Sorry, there's nothing at this address.</p>
+    </NotFound>
+</Router>

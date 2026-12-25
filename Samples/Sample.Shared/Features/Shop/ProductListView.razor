@@ -1,0 +1,28 @@
+@inherits ViewComponentBase
+
+<div class="mvc-widget">
+    <h5>Product catalog</h5>
+    <table class="mvc-table">
+        <thead><tr><th>Product</th><th>Category</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Products)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@p.Category</td>
+                <td>@p.Price.ToString("C")</td>
+                <td>
+                    <button class="mvc-btn mvc-btn-sm" @onclick="() => OnSelect(p.Id)">Details</button>
+                    <button class="mvc-btn mvc-btn-sm" @onclick="() => OnAddToCart(p.Id)">Add</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    public Action<int> OnAddToCart { get; set; } = null!;
+    public Action<int> OnSelect { get; set; } = null!;
+    public Product[] Products { get; set; } = Array.Empty<Product>();
+}

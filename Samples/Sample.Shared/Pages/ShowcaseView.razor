@@ -1,0 +1,30 @@
+@inherits ViewComponentBase
+
+<div class="mvc-hero">
+    <h1>BlazorMvc Showcase</h1>
+    <p>Controllers hold logic, views hold markup, and the UI bus decouples them.
+       Everything below is wired through events and composition.</p>
+</div>
+
+<div class="mvc-section">
+    <h2>Event-driven shop</h2>
+    <p class="mvc-muted">Clicking “Details” broadcasts a selection event; “Add” broadcasts a
+       cart event that updates the badge in the header — none of these components reference
+       each other.</p>
+    <div class="mvc-grid">
+        <div>@ProductList</div>
+        <div>@ProductDetail</div>
+    </div>
+</div>
+
+<div class="mvc-section">
+    <h2>Cross-cutting notifications</h2>
+    <p class="mvc-muted">Raise a toast from anywhere on the bus.</p>
+    <button class="mvc-btn" @onclick="OnNotify">Send a notification</button>
+</div>
+
+@code {
+    public RenderFragment ProductList { get; set; } = null!;
+    public RenderFragment ProductDetail { get; set; } = null!;
+    public Action OnNotify { get; set; } = null!;
+}

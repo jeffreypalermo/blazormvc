@@ -1,0 +1,13 @@
+@inherits ViewComponentBase
+
+<div class="mvc-dashboard">
+    <div class="mvc-dashboard-cell">@CounterWidget</div>
+    <div class="mvc-dashboard-cell">@TodoWidget</div>
+    <div class="mvc-dashboard-cell">@ThemeWidget</div>
+</div>
+
+@code {
+    public RenderFragment CounterWidget { get; set; } = null!;
+    public RenderFragment TodoWidget { get; set; } = null!;
+    public RenderFragment ThemeWidget { get; set; } = null!;
+}

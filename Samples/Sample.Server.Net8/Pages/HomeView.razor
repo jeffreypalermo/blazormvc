@@ -1,0 +1,12 @@
+@inherits ViewComponentBase
+
+<h1>BlazorMvc on .NET 8</h1>
+<p>This sample runs BlazorMvc's netstandard2.1 asset on .NET 8 (classic Blazor Server).</p>
+<p>Count: <strong>@Model</strong> @if(!string.IsNullOrEmpty(Time)){ <text>(live: @Time)</text> }</p>
+<button class="mvc-btn" @onclick="OnIncrement">Increment</button>
+
+@code {
+    public Action OnIncrement { get; set; } = null!;
+    public int Model { get; set; }
+    public string Time { get; set; } = "";
+}

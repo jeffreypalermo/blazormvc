@@ -1,0 +1,12 @@
+@inherits ViewComponentBase
+
+<div class="mvc-toast-center">
+    @foreach (var toast in Toasts)
+    {
+        <div class="mvc-toast mvc-toast-@toast.Kind">@toast.Message</div>
+    }
+</div>
+
+@code {
+    public ToastNotificationEvent[] Toasts { get; set; } = System.Array.Empty<ToastNotificationEvent>();
+}

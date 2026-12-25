@@ -1,0 +1,10 @@
+@inherits ViewComponentBase
+
+<button class="mvc-btn mvc-btn-sm" @onclick="OnToggle" title="Toggle theme">
+    @(IsDark ? "🌙 Dark" : "☀️ Light")
+</button>
+
+@code {
+    public Action OnToggle { get; set; } = null!;
+    public bool IsDark { get; set; }
+}

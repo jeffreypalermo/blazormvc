@@ -1,0 +1,36 @@
+@inherits ViewComponentBase
+
+<div class="mvc-widget">
+    <h5>Todo (@DoneCount/@TotalCount)</h5>
+    <ul class="mvc-todo">
+        @foreach (var item in Items)
+        {
+            <li class="@(item.IsComplete ? "mvc-todo-done" : "")">
+                <label>
+                    <input type="checkbox" checked="@item.IsComplete"
+                           @onchange="() => OnToggle(item.Id)" />
+                    <span>@item.Title</span>
+                </label>
+            </li>
+        }
+    </ul>
+    <div class="mvc-todo-add">
+        <input type="text" @bind="NewTitle" placeholder="Add a todo..." />
+        <button class="mvc-btn" @onclick="Submit">Add</button>
+    </div>
+</div>
+
+@code {
+    public Action<string> OnAdd { get; set; } = null!;
+    public Action<int> OnToggle { get; set; } = null!;
+    public TodoItem[] Items { get; set; } = Array.Empty<TodoItem>();
+    public int DoneCount { get; set; }
+    public int TotalCount { get; set; }
+    public string NewTitle { get; set; } = "";
+
+    private void Submit()
+    {
+        OnAdd(NewTitle);
+        NewTitle = "";
+    }
+}

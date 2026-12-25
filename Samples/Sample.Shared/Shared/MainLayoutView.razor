@@ -1,0 +1,70 @@
+@inherits LayoutViewComponentBase
+
+<div class="mvc-app @(IsDark ? "mvc-dark" : "")">
+    <style>
+        .mvc-app{font-family:system-ui,Segoe UI,sans-serif;min-height:100vh;background:#f5f7fb;color:#1c2333}
+        .mvc-app.mvc-dark{background:#151a27;color:#e6e9f2}
+        .mvc-header{display:flex;align-items:center;gap:1rem;padding:.75rem 1.25rem;background:#232b3f;color:#fff}
+        .mvc-brand{font-weight:700;font-size:1.1rem;flex:1}
+        .mvc-nav{display:flex;gap:.25rem;padding:.5rem 1.25rem;background:#1b2233}
+        .mvc-nav a{color:#cdd6ee;text-decoration:none;padding:.35rem .75rem;border-radius:6px;font-size:.9rem}
+        .mvc-nav a:hover{background:#2b3450}
+        .mvc-main{padding:1.5rem}
+        .mvc-section{margin-bottom:2rem}
+        .mvc-section h2{font-size:1.15rem;margin:0 0 .25rem}
+        .mvc-section p.mvc-muted,.mvc-muted{color:#6b7385;font-size:.9rem;margin:0 0 .75rem}
+        .mvc-app.mvc-dark .mvc-muted{color:#9aa3b8}
+        .mvc-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+        .mvc-widget{background:#fff;border:1px solid #e3e7f0;border-radius:10px;padding:1rem}
+        .mvc-app.mvc-dark .mvc-widget{background:#1f2637;border-color:#2c3550}
+        .mvc-widget h5{margin:0 0 .5rem;font-size:1rem}
+        .mvc-btn{cursor:pointer;border:0;background:#3b5bdb;color:#fff;border-radius:6px;padding:.4rem .8rem;font-size:.9rem}
+        .mvc-btn:hover{background:#2f4ac0}
+        .mvc-btn-sm{padding:.2rem .55rem;font-size:.8rem}
+        .mvc-table{width:100%;border-collapse:collapse;font-size:.9rem}
+        .mvc-table th,.mvc-table td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #e3e7f0}
+        .mvc-app.mvc-dark .mvc-table th,.mvc-app.mvc-dark .mvc-table td{border-color:#2c3550}
+        .mvc-cart-badge{background:#eef1f8;border-radius:999px;padding:.25rem .7rem;font-size:.9rem;color:#1c2333}
+        .mvc-todo{list-style:none;margin:0 0 .5rem;padding:0}
+        .mvc-todo li{padding:.15rem 0}
+        .mvc-todo-done span{text-decoration:line-through;opacity:.6}
+        .mvc-todo-add{display:flex;gap:.5rem}
+        .mvc-todo-add input{flex:1;padding:.35rem .5rem;border:1px solid #cfd6e4;border-radius:6px}
+        .mvc-app.mvc-dark .mvc-todo-add input{background:#151a27;border-color:#2c3550;color:#e6e9f2}
+        .mvc-toast-center{position:fixed;right:1rem;bottom:1rem;display:flex;flex-direction:column;gap:.5rem;z-index:50}
+        .mvc-toast{padding:.6rem 1rem;border-radius:8px;color:#fff;font-size:.9rem;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+        .mvc-toast-info{background:#3b5bdb}
+        .mvc-toast-success{background:#2b8a3e}
+        .mvc-detail{margin:0}
+        .mvc-detail dt{font-weight:600;margin-top:.4rem}
+        .mvc-detail dd{margin:0}
+        .mvc-hero{background:linear-gradient(120deg,#3b5bdb,#7048e8);color:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+        .mvc-hero h1{margin:0 0 .35rem;font-size:1.5rem}
+        .mvc-hero p{margin:0;opacity:.9}
+        .mvc-dashboard{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    </style>
+
+    <header class="mvc-header">
+        <span class="mvc-brand">BlazorMvc Showcase</span>
+        <span>@CartFragment</span>
+        <span>@ThemeFragment</span>
+    </header>
+
+    <nav class="mvc-nav">
+        <NavLink href="">Home</NavLink>
+        <NavLink href="dashboard">Dashboard</NavLink>
+    </nav>
+
+    <main class="mvc-main">
+        @Body
+    </main>
+
+    <div>@ToastFragment</div>
+</div>
+
+@code {
+    public RenderFragment ThemeFragment { get; set; } = null!;
+    public RenderFragment CartFragment { get; set; } = null!;
+    public RenderFragment ToastFragment { get; set; } = null!;
+    public bool IsDark { get; set; }
+}

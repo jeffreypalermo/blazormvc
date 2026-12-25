@@ -1,0 +1,2 @@
+html, body { font-family: system-ui, 'Segoe UI', sans-serif; margin: 2rem; }
+.mvc-btn { cursor: pointer; border: 0; background: #3b5bdb; color: #fff; border-radius: 6px; padding: .4rem .8rem; }
